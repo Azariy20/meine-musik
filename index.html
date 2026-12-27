@@ -135,7 +135,7 @@ $("delL").onclick=async e=>{const b=e.target;if(b.textContent!=="Sicher?"){b.tex
 })();
 </script>
 <script type="module">
-const V="https://esm.sh/telegram@2.26.22?bundle&deps=crypto-browserify@3.12.1&alias=crypto:crypto-browserify";
+const V="https://cdn.jsdelivr.net/npm/telegram@2.26.22/+esm";
 const info=t=>$("tg").textContent=t;
 const get=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -156,7 +156,7 @@ $("login").onclick=async()=>{
     const {Buffer}=await import("https://esm.sh/buffer@6.0.3");
     globalThis.Buffer=Buffer;globalThis.global=globalThis;
     log("2: lade Telegram-Bibliothek");
-    const tg=await import(V),{StringSession}=tg.sessions;
+    const m=await import(V),tg=m.TelegramClient?m:m.default,{StringSession}=tg.sessions;
     Api=tg.Api;
     const session=new StringSession(get("session"));
     client=new tg.TelegramClient(session,apiId,apiHash,{connectionRetries:3,useWSS:true});
