@@ -135,7 +135,7 @@ $("delL").onclick=async e=>{const b=e.target;if(b.textContent!=="Sicher?"){b.tex
 })();
 </script>
 <script type="module">
-const V="https://esm.sh/telegram@2.26.22";
+const V="https://esm.sh/telegram@2.26.22?bundle";
 const info=t=>$("tg").textContent=t;
 const get=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -143,10 +143,11 @@ let client,Api,dialogs=[],busy=false;
 $("aid").value=get("aid");$("ahash").value=get("ahash");
 $("login").onclick=async()=>{
   const apiId=Number($("aid").value.trim()),apiHash=$("ahash").value.trim();
+  put("aid",apiId);put("ahash",apiHash);
   if(!apiId||!apiHash)return info("Bitte api_id und api_hash eintragen.");
   try{
     info("Verbinde …");
-    const tg=await import(V),{StringSession}=await import(V+"/sessions");
+    const tg=await import(V),{StringSession}=tg.sessions;
     Api=tg.Api;
     const session=new StringSession(get("session"));
     client=new tg.TelegramClient(session,apiId,apiHash,{connectionRetries:3,useWSS:true});
