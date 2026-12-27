@@ -147,6 +147,8 @@ $("login").onclick=async()=>{
   if(!apiId||!apiHash)return info("Bitte api_id und api_hash eintragen.");
   try{
     info("Verbinde …");
+    const {Buffer}=await import("https://esm.sh/buffer@6.0.3");
+    globalThis.Buffer=Buffer;globalThis.global=globalThis;
     const tg=await import(V),{StringSession}=tg.sessions;
     Api=tg.Api;
     const session=new StringSession(get("session"));
