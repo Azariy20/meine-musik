@@ -41,7 +41,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div class="row"><input id="aid" inputmode="numeric" placeholder="api_id"><input id="ahash" type="password" placeholder="api_hash"></div>
 <div class="row"><button id="login" class="pri">Bei Telegram anmelden</button><button id="logout">Abmelden</button></div>
 <div class="row"><select id="chat" aria-label="Telegram-Gruppe"></select><button id="load" class="pri">Neue Lieder laden</button></div>
-<p id="tg" class="p" role="status"></p></details>
+<p id="tg" class="p" role="status"></p><pre id="log" class="p" style="white-space:pre-wrap;font-size:.75rem"></pre></details>
 <p id="msg" class="p" role="status"></p>
 <ul id="songs"></ul>
 </main>
@@ -139,6 +139,11 @@ const V="https://esm.sh/telegram@2.26.22?bundle";
 const info=t=>$("tg").textContent=t;
 const get=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lines=[];
+const log=t=>{lines.push(String(t).slice(0,200));$("log").textContent=lines.slice(-12).join("\n")};
+for(const k of ["log","info","warn","error"]){const o=console[k].bind(console);console[k]=(...x)=>{o(...x);log(x.map(v=>v&&v.message||v).join(" "))}}
+addEventListener("error",e=>log("Fehler: "+e.message));
+addEventListener("unhandledrejection",e=>log("Fehler: "+(e.reason&&e.reason.message||e.reason)));
 let client,Api,dialogs=[],busy=false;
 $("aid").value=get("aid");$("ahash").value=get("ahash");
 $("login").onclick=async()=>{
@@ -147,12 +152,18 @@ $("login").onclick=async()=>{
   if(!apiId||!apiHash)return info("Bitte api_id und api_hash eintragen.");
   try{
     info("Verbinde …");
+    log("1: lade Buffer");
     const {Buffer}=await import("https://esm.sh/buffer@6.0.3");
     globalThis.Buffer=Buffer;globalThis.global=globalThis;
+    log("2: lade Telegram-Bibliothek");
     const tg=await import(V),{StringSession}=tg.sessions;
     Api=tg.Api;
     const session=new StringSession(get("session"));
     client=new tg.TelegramClient(session,apiId,apiHash,{connectionRetries:3,useWSS:true});
+    log("3: verbinde mit Telegram-Server");
+    const ok=await Promise.race([client.connect(),new Promise((_,no)=>setTimeout(()=>no(new Error("Keine Antwort nach 30 Sekunden")),30000))]);
+    if(!ok)throw new Error("Verbindung fehlgeschlagen");
+    log("4: verbunden, Anmeldung");
     await client.start({
       phoneNumber:async()=>prompt("Telefonnummer mit +49"),
       phoneCode:async()=>prompt("Code aus Telegram"),
